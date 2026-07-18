@@ -1,0 +1,29 @@
+# OpenFrameworks / build output
+bin/*
+!bin/data/
+bin/data/*
+!bin/data/shaders/
+!bin/data/.gitkeep
+obj/
+*.o
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.exp
+*.lib
+
+# Visual Studio
+.vs/
+*.vcxproj.user
+Debug/
+Release/
+x64/
+
+# Build logs
+build.log
+
+# OS
+.DS_Store
+Thumbs.db
+HANDOFF.md
