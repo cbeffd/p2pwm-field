@@ -424,23 +424,42 @@ const isTouch =
 // module-eval time, before `actions`, so referencing it here would throw
 // "Cannot access 'actions' before initialization".
 let touchBar = null;
+let chromeToggle = null;   // persistent show/hide button on touch (built with the bar)
 
 // Construct the on-screen control bar. Hoisted (function decl) and called from
 // boot once `actions` exists.
 function buildTouchBar() {
   if (!isTouch || touchBar) return;
   // Drag-to-stir already works via touch; hide the keyboard hint line on touch
-  // (its bindings don't apply) and show buttons instead.
+  // (its bindings don't apply) and show buttons instead. Also hide the corner
+  // "source" link — the touch bar overlaps that corner, and it's mirrored as a
+  // properly sized "source ↗" button below.
   hint.style.display = 'none';
+  srcLink.style.display = 'none';
 
   touchBar = document.createElement('div');
   touchBar.id = 'touchbar';
+  // Column: the res/fps HUD sits as its own row directly ABOVE the button row,
+  // so on mobile the stats read just above the controls (no top-notch clip).
   touchBar.style.cssText =
-    'position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;flex-wrap:wrap;' +
-    'gap:8px;justify-content:center;align-items:center;' +
+    'position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;' +
+    'flex-direction:column;align-items:center;gap:8px;' +
     'padding:10px 10px calc(10px + env(safe-area-inset-bottom));' +
     'background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0));' +
     'font:14px/1 ui-monospace,monospace;';
+
+  // Relocate the HUD into the bar (top row). Drop its fixed positioning; it now
+  // flows as the first column item. Kept above the button row via DOM order.
+  hud.style.position = 'static';
+  hud.style.background = 'transparent';
+  hud.style.padding = '0';
+  touchBar.appendChild(hud);
+
+  // Button row (the wrapping flex of controls lives in its own container so the
+  // HUD row stays on its own line above it).
+  const btnRow = document.createElement('div');
+  btnRow.style.cssText =
+    'display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;';
 
   const buttons = [
     ['↻ new', actions.reseed],
@@ -448,8 +467,11 @@ function buildTouchBar() {
     ['dim',   actions.brightDown], ['bright', actions.brightUp],
     ['slow',  actions.speedDown], ['fast',  actions.speedUp],
     ['⧉ link', actions.copyLink],
+    ['source ↗', () => window.open('https://github.com/cbeffd/p2pwm-field', '_blank', 'noopener')],
   ];
-  for (const [label, fn] of buttons) {
+  // Shared button factory — same look + tap sizing + no-fallthrough handling for
+  // every on-screen control.
+  const makeBtn = (label, fn) => {
     const b = document.createElement('button');
     b.textContent = label;
     b.style.cssText =
@@ -464,16 +486,34 @@ function buildTouchBar() {
       ev.preventDefault();
       fn();
     });
-    touchBar.appendChild(b);
-  }
+    return b;
+  };
+
+  for (const [label, fn] of buttons) btnRow.appendChild(makeBtn(label, fn));
+  touchBar.appendChild(btnRow);
   document.body.appendChild(touchBar);
+
+  // Persistent show/hide toggle (bottom-right). Touch has no `h` key, so without
+  // this the control bar can't be collapsed to see the whole field — and once
+  // hidden the bar takes its own reveal control with it. This button lives
+  // OUTSIDE the bar so it always stays tappable.
+  chromeToggle = makeBtn('⚙', actions.toggleChrome);
+  chromeToggle.setAttribute('aria-label', 'show/hide controls');
+  chromeToggle.style.position = 'fixed';
+  chromeToggle.style.right = 'calc(10px + env(safe-area-inset-right))';
+  chromeToggle.style.top = 'calc(10px + env(safe-area-inset-top))';
+  chromeToggle.style.zIndex = '8';   // above the bar (7)
+  document.body.appendChild(chromeToggle);
 }
 
-// Show/hide chrome together (H key / hide button on touch).
+// Show/hide chrome together (H key on desktop / ⚙ button on touch). The ⚙ toggle
+// itself stays visible when hidden — it's the only way to bring the bar back on
+// touch — and swaps its glyph to hint the current state.
 function updateChrome() {
   hud.style.display = showHud ? '' : 'none';
   hint.style.display = (showHud && !isTouch) ? '' : 'none';
   if (touchBar) touchBar.style.display = showHud ? '' : 'none';
+  if (chromeToggle) chromeToggle.textContent = showHud ? '⚙' : '☰';
 }
 
 // Just set the canvas drawing-buffer size to the current viewport. Safe to call
