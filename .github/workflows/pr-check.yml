@@ -1,0 +1,46 @@
+# Automated check that runs on every pull request.
+#
+# It doesn't change anything — it just inspects the proposed change and reports
+# a green tick (all good) or a red cross (something looks broken) on the PR.
+# For this project the meaningful checks are cheap: the web build is plain
+# static files, so we make sure the entry page exists and that none of the
+# JavaScript has a syntax error that would stop the field from loading.
+
+name: PR check
+
+# Run this whenever a pull request is opened or updated.
+on:
+  pull_request:
+
+# Only need to read the code to check it.
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Check web build
+    runs-on: ubuntu-latest
+    steps:
+      # Grab a copy of the proposed code.
+      - uses: actions/checkout@v4
+
+      # Node is used only to syntax-check the JavaScript files.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # The site won't load without its entry page.
+      - name: Ensure entry page exists
+        run: test -f web/index.html
+
+      # Ask Node to parse every .js file. This catches typos and broken syntax
+      # (a missing bracket, etc.) without running anything. If any file fails,
+      # the whole check goes red.
+      - name: Syntax-check JavaScript
+        run: |
+          fail=0
+          for f in $(find web -name '*.js'); do
+            echo "Checking $f"
+            node --check "$f" || fail=1
+          done
+          exit $fail
