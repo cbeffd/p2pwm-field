@@ -3,7 +3,7 @@
 **P2PWM — Point-to-Point Wave Memory.** Each point drives its neighbours, the
 disturbance travels as a wave, and the medium remembers which way it flowed.
 
-An OpenFrameworks/GLSL field shader whose memory is of wave flux: it carves,
+An OpenFrameworks/GLSL field shader whose memory is of a *wave's* grain: it carves,
 remembers, and reuses its own channels. Running on the GPU, that makes it
 self-growing — it behaves less like a simulation settling to rest and more like a
 living tissue maintaining its own circulation: luminous branching filaments threading
@@ -36,7 +36,7 @@ field by **diffusion**, or solve it from an elliptic (Darcy/Poisson) pressure: t
 field is *dissipative*, first-order in time, and everything relaxes toward
 equilibrium. Here the transported field is a **damped wave** instead — second order
 in time, so a disturbance *propagates and overshoots* rather than smearing away, and
-the conductance memory records the direction of the *wave* flux, not diffusive flux.
+the conductance memory records the grain of that *wave* — the direction `∇φ` it leaves as it passes — rather than the grain a slow diffusion would leave.
 Wave-driven adaptive conductance is the piece's technical core; the living-system
 behaviour is what it produces.
 
@@ -55,7 +55,7 @@ In equations, two coupled fields evolve every frame, entirely in a fragment shad
 ∂²φ/∂t² = c²·∇·(D∇φ)  −  β·∂φ/∂t  −  (u·∇)φ  +  s        (φ: a damped, advected wave)
 
 ∂C/∂t   = −γ·C  +  κ·∇φ                                   (C: directional memory — a
-                                                          vector aligned with the flux,
+                                                          vector aligned with ∇φ,
                                                           |C| = strength)
 
 D, u    derived from C                                    (D: an anisotropic conductance
@@ -67,9 +67,9 @@ D, u    derived from C                                    (D: an anisotropic con
   *propagates and overshoots* as a wave rather than monotonically relaxing. The
   restoring force is the anisotropic diffusion operator `∇·(D∇φ)`; `β` damps it so
   it doesn't ring forever; `(u·∇)φ` advects it along the flow.
-- **C** is the **memory**: a conductance vector reinforced toward the flux
-  direction `∇φ` with slow decay `−γC`. It records not just *that* flux passed but
-  *which way* — so the medium becomes easier to traverse along the directions it
+- **C** is the **memory**: a conductance vector reinforced toward the gradient `∇φ`
+  — the grain the wave leaves — with slow decay `−γC`. It records not just *that* the
+  wave passed but *which way* — so the medium becomes easier to traverse along the directions it
   has been traversed before.
 - **D** is an anisotropic **conductance tensor** built from `C` — it conducts more
   strongly *along* the remembered direction, and because it's a real tensor (not an
@@ -86,7 +86,7 @@ D, u    derived from C                                    (D: an anisotropic con
 Why it reads as alive: the popular field shaders are *memoryless* — a value diffuses,
 reacts, and settles. The models that do carry memory (adaptive conductance — Physarum,
 Cai–Hu) remember **diffusively**: the driving field still relaxes. Here the memory is
-of **wave** flux — the field has momentum and overshoots, the medium keeps a
+of a **wave's** grain — the field has momentum and overshoots, the medium keeps a
 directional memory of how it moved, and that memory is reinforced along its own grain
 and kept energised by multi-scale forcing. The result is a system that doesn't
 converge — it grows, branches, and maintains a circulation, which is why it looks like

@@ -14,7 +14,7 @@ precision highp int;   // integer hash needs full 32-bit uint wraparound (medium
 //
 // Adaptive-diffusion-with-memory where phi carries INERTIA — a damped WAVE
 // (2nd order in time). Disturbances propagate and overshoot; the conductance
-// memory C reinforces along the flux direction. FBO: R=phi, G=phiVel, B=Cx, A=Cy.
+// memory C reinforces along the gradient direction. FBO: R=phi, G=phiVel, B=Cx, A=Cy.
 
 uniform sampler2D fieldTex;
 uniform vec2 resolution;
@@ -147,7 +147,7 @@ void main() {
     nextPhi = clamp(nextPhi, -4.0, 4.0);
     nextVel = clamp(nextVel, -4.0, 4.0);
 
-    // --- MEMORY: reinforce C toward flux direction (grad phi), with decay ---
+    // --- MEMORY: reinforce C toward gradient direction (grad phi), with decay ---
     float gx = 0.5*(pE-pW)*uSimScale, gy = 0.5*(pN-pS)*uSimScale;
     float g2 = gx*gx + gy*gy;
     if (g2 > gLim*gLim) { float k = gLim/sqrt(g2); gx*=k; gy*=k; }

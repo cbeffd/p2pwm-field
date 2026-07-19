@@ -3,13 +3,13 @@
 // Adaptive-diffusion-with-memory where the field carries INERTIA — phi obeys a
 // damped WAVE equation (2nd order in time), not pure diffusion. Disturbances
 // PROPAGATE and OVERSHOOT rather than only relaxing, and the conductance memory
-// reinforces along the direction of the (now wave-like) flux. Every purely
+// reinforces along the direction of the (now wave-like) gradient. Every purely
 // dissipative reinforced-transport model relaxes monotonically; the inertia term
 // changes the equation class, so this genuinely diverges from them.
 //
 //   phi:  d2(phi)/dt2 = c^2 div(D grad phi) - damp*d(phi)/dt - (u.grad)phi + source
 //   C:    dC/dt       = -gamma*C + kappa * (grad phi)            (direction memory,
-//                       a 2-vector aligned with the flux; strength = |C|)
+//                       a 2-vector aligned with grad phi; strength = |C|)
 //   u,D:  flow / conductance derived from C — the memory made kinetic, plus an
 //         anisotropic diffusivity TENSOR D = D0*I + DANI*|C|*(Ĉ Ĉ^T) that conducts
 //         more strongly along the remembered direction Ĉ (grid-orientation-free)
@@ -152,7 +152,7 @@ void main() {
     nextPhi = clamp(nextPhi, -4.0, 4.0);
     nextVel = clamp(nextVel, -4.0, 4.0);
 
-    // --- MEMORY: reinforce C toward the flux direction (grad phi), with decay.
+    // --- MEMORY: reinforce C toward the gradient direction (grad phi), with decay.
     //     Gradient limited so steep fronts can't carve runaway artifacts. ---
     // Per-cell gradient shrinks ~1/uSimScale at higher res (same physical slope
     // spread over more cells), so scale it back up before the clamp — a fixed gLim
