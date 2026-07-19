@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Field</title>
+  <!-- Inline favicon (a warm dot on dark, on-theme) so no external request / 404. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050208'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23e66b1a'/%3E%3C/svg%3E" />
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+    }
+    /* The field fills the viewport. The page stays flat; motion is drawn onto it. */
+    #field {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      touch-action: none; /* let us handle drag ourselves later (mouse injection) */
+    }
+    /* Boot / error banner — only shown if WebGL2 or float FBOs are unavailable. */
+    #banner {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      color: #cdd;
+      font: 15px/1.5 system-ui, sans-serif;
+      text-align: center;
+      background: #000;
+    }
+    #banner.show { display: flex; }
+    #banner code { color: #7fd; }
+  </style>
+</head>
+<body>
+  <canvas id="field"></canvas>
+  <div id="banner"></div>
+  <!-- ?v= cache-buster: bump on every deploy so browsers (esp. iOS Safari, which
+       caches ES modules + shader fetches hard) always load the fresh build instead
+       of a stale one. main.js reads this version from its own URL and appends it to
+       the shader fetches too, so ONE bump busts the whole module+shader graph. -->
+  <script type="module" src="./src/main.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+# Deploy the static web/ build to GitHub Pages.
+#
+# The web build is plain static files (no build step), so we just upload the
+# web/ folder as the Pages artifact. Pages visibility is controlled in the repo
+# settings (Settings > Pages > Visibility) — set to Private (GitHub Pro) if you
+# want the deployed field visible only to you / invited collaborators.
+
+name: Deploy field to Pages
+
+on:
+  push:
+    branches: [master]
+    paths: ['web/**', '.github/workflows/pages.yml']
+  workflow_dispatch: {}   # allow manual runs from the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; don't cancel an in-flight deploy.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web            # serve the web/ folder as the site root
+      - id: deployment
+        uses: actions/deploy-pages@v4

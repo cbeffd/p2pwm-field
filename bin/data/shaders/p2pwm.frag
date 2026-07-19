@@ -45,7 +45,21 @@ uniform float uSimScale;  // res invariance: quality/2048 (1 = tuned res, a no-o
                           // corrected to physical (not cell) units. See ofApp.cpp.
 
 // value noise for the ambient forcing
-float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3,289.1)))*43758.5); }
+// Precision-safe integer hash — mirrors the WebGL build (web/shaders/p2pwm.frag).
+// The old `fract(sin(dot(p,...))*43758.5)` is machine-dependent (sin() loses
+// precision for large args and differs across GPU vendors); it detonated the WebGL
+// build on mobile (Adreno/ANGLE). sin() is accurate on desktop GL so this wasn't a
+// live bug here, but matching hashes keeps the two builds honest twins — same seed
+// -> same field on both. uint/bit-ops are core in GLSL 1.50. Input is the integer
+// cell coord (vnoise passes floor(p)); we hash its bits.
+float hash(vec2 p){
+    uvec2 q = uvec2(ivec2(floor(p)) + 0x8000);        // bias so negatives map cleanly
+    uint n = (q.x * 1597334677u) ^ (q.y * 3812015801u);
+    n = (n ^ (n >> 16)) * 2246822519u;
+    n = (n ^ (n >> 13)) * 3266489917u;
+    n ^= n >> 16;
+    return float(n) * (1.0 / 4294967296.0);
+}
 float vnoise(vec2 p){
     vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
     return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),

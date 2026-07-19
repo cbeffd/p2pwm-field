@@ -12,12 +12,16 @@ and is tuned entirely from the keyboard.
 
 ![P2PWM Field in motion](preview.gif)
 
+**▶ [Try it live in your browser](https://cbeffd.github.io/p2pwm-field/)** — a
+WebGL2 build of the same field, no install. Works on desktop and mobile.
+
 ```
 # build with the OpenFrameworks makefiles or open p2pwm_field_demo.sln, then:
 ./bin/p2pwm_field_demo        # starts on its own
 ```
 
-Jump to: [what you see & controls](#what-you-see) · [the model](#the-model) ·
+Jump to: [try it live](https://cbeffd.github.io/p2pwm-field/) ·
+[what you see & controls](#what-you-see) · [the model](#the-model) ·
 [build](#build--run)
 
 Built with OpenFrameworks and GLSL. Runs at any resolution and aspect ratio.
@@ -115,6 +119,26 @@ the shader in one sitting.
 - Mouse injection is done in the shader (no per-frame CPU readback), so
   interaction never stalls the GPU even at very high resolution.
 
+## Building on it
+
+The sim is tiny (~100 lines of shader, no loops, a couple dozen samples per pixel,
+one `RGBA32F` target) but its richness comes from **accumulated state and feedback**,
+not per-frame compute. That makes it cheap enough to bolt onto heavier shaders as an
+"add life" pre-pass — it's a **substrate, not a renderer**. Some directions it opens:
+
+- a directional flow / displacement map to **domain-warp** raymarched SDF scenes
+- an **evolving living texture** (albedo / emission) on 3D surfaces — never repeats
+- **turbulence with history** for volumetrics (vs. stateless curl noise)
+- a control field for **particle stigmergy** — particles steer along the grain and
+  carve it further
+
+Honest constraints if you go this way: it's a full simulation, so it needs its **own
+ping-pong persistent-state pass** — you sample its output, you can't paste it into
+another shader's `main()`. Its output is **2D** (you supply the 2D→3D mapping), and it
+composes best with things that *want* to look alive — it fights hyper-realism. Its
+unique value is **persistent, self-organizing directional structure**, which stateless
+noise can't produce.
+
 ## Performance
 
 Simulation resolution (`quality` = cells along the long edge) is uncapped and the
@@ -133,22 +157,51 @@ Use `1`/`2` to match your GPU and `3`/`4`/`5` to cap or uncap the frame rate.
 
 Standard OpenFrameworks project (oF 0.12+).
 
-1. Point the build at your OpenFrameworks install. The Visual Studio files
-   (`p2pwm_field_demo.sln` / `.vcxproj`) use the placeholder
-   `PATH_TO_OPENFRAMEWORKS` — replace it with your OF root (e.g.
-   `C:\of_v0.12.1`), or simply regenerate the project with the OpenFrameworks
-   Project Generator. On makefile platforms, place this folder under
+1. Point the build at your OpenFrameworks install. The Visual Studio files use
+   the placeholder `PATH_TO_OPENFRAMEWORKS` in **two files** — replace it with
+   your OF root (e.g. `C:\of_v0.12.1`) in **both**:
+   - `p2pwm_field_demo.vcxproj` — the two `openFrameworks{Release,Debug}.props`
+     imports.
+   - `p2pwm_field_demo.sln` — the `openframeworksLib` project reference.
+
+   Or simply regenerate the project with the OpenFrameworks Project Generator,
+   which fills these in for you. On makefile platforms, place this folder under
    `OF/apps/myApps/` as usual.
-2. Open `p2pwm_field_demo.sln` (Windows) or build with the makefiles.
-3. Source / data layout:
+2. **Visual Studio 2022 (or newer)?** The project files ship targeting the
+   VS2019 toolset (`v142`), and the referenced `openframeworksLib` project pins
+   `v142` too. If you only have a newer toolset installed, either:
+   - open the solution and choose **Project → Retarget Solution** (retargets to
+     your installed toolset, e.g. `v143`), or
+   - build from the command line forcing the toolset:
+     `msbuild p2pwm_field_demo.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143`
+
+   (Built and verified with oF 0.12.1 + MSBuild 17, toolset `v143`.)
+3. Open `p2pwm_field_demo.sln` (Windows) or build with the makefiles.
+4. Source / data layout:
    ```
    src/ofApp.cpp   src/ofApp.h   src/main.cpp
    bin/data/shaders/p2pwm.vert    p2pwm.frag
    bin/data/shaders/display.vert  display.frag
    ```
-4. Build and run — it starts on its own.
+5. Build and run — it starts on its own.
 
 No external addons — pure oF + GLSL.
+
+### Web build (WebGL2)
+
+**Live: <https://cbeffd.github.io/p2pwm-field/>** — no install, runs in any
+WebGL2 browser (desktop and mobile).
+
+A browser port of the same field lives in `web/` — the same sim and display
+shaders running in WebGL2, with touch controls and shareable-link state (the
+whole look round-trips through the URL, and a "source ↗" link on the page points
+back here). It's static: serve the folder over HTTP and open `index.html` (e.g.
+`python -m http.server` from `web/`, then visit `localhost:8000`). No build step.
+The `.github/workflows/pages.yml` workflow deploys it to GitHub Pages on push.
+
+Add `?debug` to the URL for an on-screen diagnostic panel (device pixel ratio,
+grid size, GL errors, live field ranges, and a stability readout) — handy for
+reporting device-specific issues.
 
 ---
 
@@ -229,3 +282,14 @@ finer.
 
 Slots are written as plain-text `bin/data/slot_N.txt` (human-readable and
 hand-editable), storing every tunable plus the seed, resolution and aspect.
+
+## License
+
+[MIT](LICENSE) © cbeffd.
+
+Free to use, modify, and distribute — commercial or not — as long as the copyright
+notice is preserved.
+
+---
+
+Built with [Claude Code](https://claude.com/claude-code).

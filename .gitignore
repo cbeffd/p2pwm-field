@@ -27,3 +27,8 @@ build.log
 .DS_Store
 Thumbs.db
 HANDOFF.md
+
+# Scratch / debug artifacts (not for publication)
+.playwright-mcp/
+*-scaffold.png
+step1-scaffold.png
