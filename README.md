@@ -167,23 +167,18 @@ Standard OpenFrameworks project (oF 0.12+).
    Or simply regenerate the project with the OpenFrameworks Project Generator,
    which fills these in for you. On makefile platforms, place this folder under
    `OF/apps/myApps/` as usual.
-2. **Visual Studio 2022 (or newer)?** The project files ship targeting the
-   VS2019 toolset (`v142`), and the referenced `openframeworksLib` project pins
-   `v142` too. If you only have a newer toolset installed, either:
-   - open the solution and choose **Project → Retarget Solution** (retargets to
-     your installed toolset, e.g. `v143`), or
-   - build from the command line forcing the toolset:
-     `msbuild p2pwm_field_demo.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143`
-
-   (Built and verified with oF 0.12.1 + MSBuild 17, toolset `v143`.)
-3. Open `p2pwm_field_demo.sln` (Windows) or build with the makefiles.
-4. Source / data layout:
+2. Open `p2pwm_field_demo.sln` (Windows) or build with the makefiles. As usual for
+   an oF project, the toolset follows your setup: regenerating with the Project
+   Generator (step 1) or choosing **Project → Retarget Solution** targets whatever
+   Visual Studio you have installed. Built and verified with oF 0.12.1 + VS2022
+   (toolset `v143`).
+3. Source / data layout:
    ```
    src/ofApp.cpp   src/ofApp.h   src/main.cpp
    bin/data/shaders/p2pwm.vert    p2pwm.frag
    bin/data/shaders/display.vert  display.frag
    ```
-5. Build and run — it starts on its own.
+4. Build and run — it starts on its own.
 
 No external addons — pure oF + GLSL.
 
